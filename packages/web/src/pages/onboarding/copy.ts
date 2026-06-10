@@ -373,4 +373,31 @@ export const COPY = {
       "A GitHub repo for your team's Context Tree already exists but First Tree can't access it. Give the GitHub App access to it (or remove it), then try again.",
     upstream: "Couldn't reach GitHub just now. Try again in a moment.",
   },
+  /**
+   * Build-Tree recovery — the standalone /build-tree surface + its two entry
+   * points, for an admin who finished onboarding without connecting code (so
+   * their team has no Context Tree yet). Framed as building the missing tree,
+   * never as a failed setup.
+   */
+  buildTree: {
+    /** Constant title for the recovery surface — names the thing being created
+     *  (the team's shared Context Tree). The per-step kickoff heading is
+     *  suppressed (StepKickoff `recovery`) so this carries both steps. */
+    title: "Build your team's Context Tree",
+    /** connect-code hint when no repo is selected — recovery REQUIRES one (a
+     *  tree can't be built without source repos), so unlike onboarding there's
+     *  no "continue without a repo" out. */
+    connectRepoHint: "Pick at least one repo — your agent builds the tree from it.",
+    /** Settings → Setup recovery card (entry A). */
+    cardTitle: "Build your Context Tree",
+    cardBody:
+      "You finished setting up without connecting a repo, so your team has no Context Tree yet. Connect a repo to build it — your agent drafts the first pieces with you.",
+    cardCta: "Connect your code",
+    /** Context page banner / empty-state primary (entry B). */
+    bannerTitle: "Your team has no Context Tree yet",
+    bannerBody: "Connect a repo and your agent will build your team's shared memory with you in the chat.",
+    bannerCta: "Connect your code & build it",
+    /** Secondary escape hatch beside the primary on the Context empty state. */
+    emptyTreeSecondary: "Or create an empty tree to fill in by hand",
+  },
 } as const;

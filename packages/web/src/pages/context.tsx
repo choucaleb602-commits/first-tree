@@ -13,9 +13,11 @@ import { useNavigate } from "react-router";
 import { getContextTreeSnapshot } from "../api/context-tree.js";
 import { useAuth } from "../auth/auth-context.js";
 import { resolveAvatarHue } from "../components/chat/chat-row-avatar.js";
+import { Button } from "../components/ui/button.js";
 import { PageHeader } from "../components/ui/page-header.js";
 import { Panel, PanelBody } from "../components/ui/panel.js";
 import { ContextTreeInitializer } from "./context-tree-initializer.js";
+import { COPY } from "./onboarding/copy.js";
 
 const CONTEXT_WINDOW = "7d";
 // Live-feed refetch cadence. The usage feed inside the snapshot is what wants
@@ -480,11 +482,16 @@ function UnavailableState({
   organizationId: string | null;
   onInitialized: (result: InitializeContextTreeResponse) => void | Promise<void>;
 }) {
-  const title = snapshot.repo ? "Context Tree sync unavailable" : "Connect Context Tree";
+  const navigate = useNavigate();
+  const title = snapshot.repo
+    ? "Context Tree sync unavailable"
+    : isAdmin
+      ? COPY.buildTree.bannerTitle
+      : "Connect Context Tree";
   const detail = snapshot.repo
     ? "First Tree cannot read the team Context Tree yet. Agents and users will see context here after the server can sync the configured repo."
     : isAdmin
-      ? "Create a private GitHub repo to initialize the team Context Tree."
+      ? COPY.buildTree.bannerBody
       : "Ask an admin to initialize this team's Context Tree.";
   const syncDetail = snapshot.contextStatus.detail;
   const repoLabel = snapshot.repo ? redactRepoForDisplay(snapshot.repo) : null;
@@ -504,8 +511,27 @@ function UnavailableState({
               </div>
             ) : null}
             {canInitialize ? (
-              <div style={{ marginTop: "var(--sp-3)" }}>
-                <ContextTreeInitializer organizationId={organizationId} onInitialized={onInitialized} />
+              <div style={{ marginTop: "var(--sp-3)", display: "grid", gap: "var(--sp-4)" }}>
+                {/* Primary: connect code + build the tree (provisions the repo,
+                    registers source repos, and points the agent at the seed).
+                    /build-tree self-gates, so a non-eligible click just bounces
+                    back to the workspace. */}
+                <Button
+                  type="button"
+                  variant="cta"
+                  size="sm"
+                  onClick={() => navigate("/build-tree")}
+                  style={{ justifySelf: "start" }}
+                >
+                  {COPY.buildTree.bannerCta}
+                </Button>
+                {/* Secondary escape hatch: create an empty tree to hand-author. */}
+                <div className="flex flex-col" style={{ gap: "var(--sp-1_5)" }}>
+                  <span className="text-label" style={{ color: "var(--fg-4)" }}>
+                    {COPY.buildTree.emptyTreeSecondary}
+                  </span>
+                  <ContextTreeInitializer organizationId={organizationId} onInitialized={onInitialized} />
+                </div>
               </div>
             ) : null}
             {snapshot.repo || snapshot.branch ? (
